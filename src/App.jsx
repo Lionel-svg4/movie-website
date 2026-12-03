@@ -1,607 +1,132 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 
-const movieCatalog = [
-  {
-    id: 1,
-    title: 'Midnight City',
-    year: 2024,
-    rating: 8.9,
-    genre: 'Sci-Fi',
-    runtime: '2h 08m',
-    trending: 96,
-    status: 'Now Streaming',
-    description:
-      'A rogue pilot races across a broken future to stop a power grid from collapsing while hunted by an interstellar syndicate.',
-    cast: ['Ava Johnson', 'Milo Chen', 'Nia Ortiz'],
-    banner: 'linear-gradient(135deg, rgba(9,15,38,0.2), rgba(34,211,238,0.85)), radial-gradient(circle at 20% 20%, rgba(168,85,247,0.9), transparent 30%)',
-    accent: '#67e8f9',
-    tag: 'Top Pick',
-  },
-  {
-    id: 2,
-    title: 'Velvet Echo',
-    year: 2023,
-    rating: 8.7,
-    genre: 'Drama',
-    runtime: '1h 47m',
-    trending: 88,
-    status: 'Award Winner',
-    description:
-      'An award-winning singer returns to her hometown after a decade away and confronts the memories that shaped her life.',
-    cast: ['Camila Reed', 'Leo Grant', 'Marta Quinn'],
-    banner: 'linear-gradient(135deg, rgba(45,20,35,0.2), rgba(251,146,60,0.7)), radial-gradient(circle at 60% 40%, rgba(244,114,182,0.9), transparent 32%)',
-    accent: '#f9a8d4',
-    tag: 'Critics Choice',
-  },
-  {
-    id: 3,
-    title: 'Echo Haven',
-    year: 2025,
-    rating: 9.1,
-    genre: 'Action',
-    runtime: '2h 17m',
-    trending: 97,
-    status: 'New Release',
-    description:
-      'A former marine discovers an underground resistance movement in the last city standing above the flooded world.',
-    cast: ['Kai Mercer', 'Sofia Bell', 'Omar Hill'],
-    banner: 'linear-gradient(135deg, rgba(12,17,21,0.15), rgba(239,68,68,0.7)), radial-gradient(circle at 25% 20%, rgba(59,130,246,0.9), transparent 28%)',
-    accent: '#fca5a5',
-    tag: 'Hot Right Now',
-  },
-  {
-    id: 4,
-    title: 'Sunrise Circuit',
-    year: 2022,
-    rating: 8.5,
-    genre: 'Comedy',
-    runtime: '1h 38m',
-    trending: 81,
-    status: 'Feel Good',
-    description:
-      'A laid-back app designer joins a startup that accidentally unlocks the city’s first functioning time machine.',
-    cast: ['Jade Park', 'Theo Brooks', 'Ella Marsh'],
-    banner: 'linear-gradient(135deg, rgba(2,15,20,0.2), rgba(16,185,129,0.7)), radial-gradient(circle at 35% 15%, rgba(250,204,21,0.9), transparent 26%)',
-    accent: '#86efac',
-    tag: 'Popular',
-  },
-  {
-    id: 5,
-    title: 'Glass Horizon',
-    year: 2024,
-    rating: 8.8,
-    genre: 'Fantasy',
-    runtime: '2h 03m',
-    trending: 92,
-    status: 'Fan Favorite',
-    description:
-      'When a lonely mapmaker discovers a living star map, she must find the missing kingdom hidden beyond the clouds.',
-    cast: ['Selene Day', 'Jonah Vale', 'Priya Moss'],
-    banner: 'linear-gradient(135deg, rgba(18,19,43,0.15), rgba(168,85,247,0.75)), radial-gradient(circle at 50% 25%, rgba(99,102,241,0.8), transparent 30%)',
-    accent: '#c4b5fd',
-    tag: 'Epic',
-  },
-  {
-    id: 6,
-    title: 'Neon Harvest',
-    year: 2021,
-    rating: 8.4,
-    genre: 'Action',
-    runtime: '1h 55m',
-    trending: 80,
-    status: 'Trending',
-    description:
-      'A crew of relic hunters battles an AI security network to steal a forgotten power source from the moon’s ruins.',
-    cast: ['Rhea Stone', 'Dante Cruz', 'Naomi Frost'],
-    banner: 'linear-gradient(135deg, rgba(17,14,30,0.1), rgba(59,130,246,0.8)), radial-gradient(circle at 40% 15%, rgba(244,114,182,0.9), transparent 28%)',
-    accent: '#93c5fd',
-    tag: 'Classic',
-  },
-  {
-    id: 7,
-    title: 'Paper Moon',
-    year: 2024,
-    rating: 8.6,
-    genre: 'Drama',
-    runtime: '1h 51m',
-    trending: 84,
-    status: 'Highly Rated',
-    description:
-      'A family-run newspaper risks everything as residents become obsessed with a mystery spiral of missing letters.',
-    cast: ['Kira Bell', 'Nico Hale', 'Mina Val'],
-    banner: 'linear-gradient(135deg, rgba(22,18,18,0.2), rgba(251,191,36,0.75)), radial-gradient(circle at 25% 30%, rgba(251,146,60,0.9), transparent 34%)',
-    accent: '#fcd34d',
-    tag: 'Award Buzz',
-  },
-  {
-    id: 8,
-    title: 'Starlight Avenue',
-    year: 2025,
-    rating: 9.0,
-    genre: 'Romance',
-    runtime: '2h 04m',
-    trending: 90,
-    status: 'Fresh Pick',
-    description:
-      'Two rival architects fall in love while restoring the city’s last enchanted theater before it’s torn down.',
-    cast: ['Lina Shaw', 'Ryan Cole', 'Zoe Park'],
-    banner: 'linear-gradient(135deg, rgba(29,18,35,0.15), rgba(236,72,153,0.8)), radial-gradient(circle at 20% 20%, rgba(168,85,247,0.9), transparent 36%)',
-    accent: '#f9a8d4',
-    tag: 'Romance',
-  },
-  {
-    id: 9,
-    title: 'Crimson Tide',
-    year: 2023,
-    rating: 8.3,
-    genre: 'Thriller',
-    runtime: '1h 52m',
-    trending: 78,
-    status: 'Mind-Bending',
-    description:
-      'A cryptographer uncovers a network of manipulated memories while trying to protect the truth from the state.',
-    cast: ['Ari Flynn', 'Mila Stone', 'Theo Hart'],
-    banner: 'linear-gradient(135deg, rgba(14,12,25,0.2), rgba(239,68,68,0.7)), radial-gradient(circle at 50% 25%, rgba(99,102,241,0.8), transparent 30%)',
-    accent: '#fca5a5',
-    tag: 'Suspense',
-  },
-  {
-    id: 10,
-    title: 'Orbit Zero',
-    year: 2025,
-    rating: 8.8,
-    genre: 'Sci-Fi',
-    runtime: '2h 26m',
-    trending: 94,
-    status: 'Top Rated',
-    description:
-      'A deep-space botanist discovers a living ecosystem beneath the ice of a moon that shouldn’t have life at all.',
-    cast: ['Ines Foster', 'Kai Rowan', 'Leah Moss'],
-    banner: 'linear-gradient(135deg, rgba(5,17,28,0.2), rgba(45,212,191,0.8)), radial-gradient(circle at 30% 15%, rgba(59,130,246,0.9), transparent 26%)',
-    accent: '#99f6e4',
-    tag: 'Must Watch',
-  },
-  {
-    id: 11,
-    title: 'Golden Hour',
-    year: 2022,
-    rating: 8.1,
-    genre: 'Comedy',
-    runtime: '1h 39m',
-    trending: 75,
-    status: 'Light & Fun',
-    description:
-      'An overachieving teacher finds her life transformed by a silly school contest and a very chaotic choir.',
-    cast: ['Rosie Dane', 'Cameron Hill', 'June Vale'],
-    banner: 'linear-gradient(135deg, rgba(14,9,23,0.15), rgba(250,204,21,0.7)), radial-gradient(circle at 65% 15%, rgba(251,146,60,0.9), transparent 28%)',
-    accent: '#fef08a',
-    tag: 'Light Fun',
-  },
-  {
-    id: 12,
-    title: 'Harbor Lights',
-    year: 2024,
-    rating: 8.7,
-    genre: 'Fantasy',
-    runtime: '2h 11m',
-    trending: 86,
-    status: 'Trending',
-    description:
-      'The keepers of a sea-locked harbor must awaken an ancient lighthouse that only responds to lost stories.',
-    cast: ['Alicia Rowe', 'Marco South', 'Yara Quinn'],
-    banner: 'linear-gradient(135deg, rgba(13,20,25,0.15), rgba(14,165,233,0.75)), radial-gradient(circle at 20% 10%, rgba(59,130,246,0.9), transparent 28%)',
-    accent: '#a5f3fc',
-    tag: 'Adventure',
-  },
+const games = [
+  { id: 1, title: 'ASTRO RUNNER', edition: 'Galaxy Edition', price: 59.99, oldPrice: 69.99, genre: 'Adventure', rating: 4.9, badge: 'TOP SELLER', accent: '#4f7cff', image: 'linear-gradient(145deg,#091a43 0%,#315dd5 48%,#a9c9ff 100%)' },
+  { id: 2, title: 'CYBER HORIZON', edition: 'Complete Edition', price: 49.99, oldPrice: 79.99, genre: 'Action', rating: 4.8, badge: '-35%', accent: '#ff4d78', image: 'linear-gradient(145deg,#240b38 0%,#7c2dd1 48%,#ff5f8f 100%)' },
+  { id: 3, title: 'MYTHIC REALMS', edition: 'Deluxe Edition', price: 69.99, oldPrice: null, genre: 'RPG', rating: 4.9, badge: 'NEW', accent: '#d49a36', image: 'linear-gradient(145deg,#25220e 0%,#8d6a25 52%,#e6c67a 100%)' },
+  { id: 4, title: 'RACING ELITE', edition: 'Ultimate Edition', price: 39.99, oldPrice: 59.99, genre: 'Racing', rating: 4.7, badge: 'SAVE 30%', accent: '#19b7d1', image: 'linear-gradient(145deg,#071d27 0%,#087ea0 52%,#62dff2 100%)' },
+  { id: 5, title: 'SHADOW OF DUSK', edition: 'Standard Edition', price: 44.99, oldPrice: 59.99, genre: 'Action', rating: 4.6, badge: 'SALE', accent: '#7d57ff', image: 'linear-gradient(145deg,#110c22 0%,#3b2269 52%,#9c77db 100%)' },
+  { id: 6, title: 'ISLAND STORIES', edition: 'Family Edition', price: 29.99, oldPrice: null, genre: 'Family', rating: 4.8, badge: 'POPULAR', accent: '#24b78f', image: 'linear-gradient(145deg,#0a382f 0%,#24a77b 52%,#f0cf72 100%)' },
+  { id: 7, title: 'NEON STRIKER', edition: 'Champions Edition', price: 54.99, oldPrice: 69.99, genre: 'Sports', rating: 4.5, badge: 'LIMITED', accent: '#f06b25', image: 'linear-gradient(145deg,#25120a 0%,#c64e18 52%,#ffb15c 100%)' },
+  { id: 8, title: 'VOID WALKER', edition: 'Dark Edition', price: 34.99, oldPrice: 49.99, genre: 'Horror', rating: 4.7, badge: '-30%', accent: '#8c35a5', image: 'linear-gradient(145deg,#120c21 0%,#4b1c72 52%,#bc65be 100%)' }
 ];
 
-const reviews = [
-  {
-    user: 'Mia K.',
-    rating: 5,
-    text: 'The pacing was incredible and the soundtrack felt like a full emotional arc. Definitely rewatching.',
-  },
-  {
-    user: 'Aiden J.',
-    rating: 4,
-    text: 'A perfect mix of action, mystery, and emotional payoff. The visuals were stunning.',
-  },
-  {
-    user: 'Ruby L.',
-    rating: 5,
-    text: 'I love the recommendations and the watchlist feature — it feels personal and polished.',
-  },
-];
+const categories = ['All Games', 'Action', 'Adventure', 'RPG', 'Racing', 'Sports', 'Family', 'Horror'];
 
-const genres = ['All', 'Action', 'Comedy', 'Drama', 'Fantasy', 'Sci-Fi', 'Romance', 'Thriller'];
+function Logo() {
+  return <div className="ps-logo" aria-label="Play Store"><span>P</span><span>S</span></div>;
+}
 
-function App() {
+export default function App() {
   const [query, setQuery] = useState('');
-  const [activeTab, setActiveTab] = useState('All');
-  const [selectedGenre, setSelectedGenre] = useState('All');
-  const [favorites, setFavorites] = useState(() => {
-    const saved = localStorage.getItem('cineverse-favorites');
-    return saved ? JSON.parse(saved) : [];
-  });
-  const [watchlist, setWatchlist] = useState(() => {
-    const saved = localStorage.getItem('cineverse-watchlist');
-    return saved ? JSON.parse(saved) : [1, 3, 8];
-  });
-  const [selectedMovie, setSelectedMovie] = useState(movieCatalog[0]);
-  const [trailerOpen, setTrailerOpen] = useState(false);
+  const [category, setCategory] = useState('All Games');
+  const [cart, setCart] = useState(() => JSON.parse(localStorage.getItem('nova-cart') || '[]'));
+  const [cartOpen, setCartOpen] = useState(false);
+  const [chatOpen, setChatOpen] = useState(false);
+  const [chatInput, setChatInput] = useState('');
+  const [messages, setMessages] = useState([
+    { role: 'bot', text: 'Hi! I’m Nova, your game store assistant. How can I help you today?' }
+  ]);
+  const chatEnd = useRef(null);
 
-  useEffect(() => {
-    localStorage.setItem('cineverse-favorites', JSON.stringify(favorites));
-  }, [favorites]);
+  useEffect(() => localStorage.setItem('nova-cart', JSON.stringify(cart)), [cart]);
+  useEffect(() => chatEnd.current?.scrollIntoView({ behavior: 'smooth' }), [messages, chatOpen]);
 
-  useEffect(() => {
-    localStorage.setItem('cineverse-watchlist', JSON.stringify(watchlist));
-  }, [watchlist]);
+  const filtered = useMemo(() => games.filter(game => {
+    const matchesCategory = category === 'All Games' || game.genre === category;
+    const matchesSearch = `${game.title} ${game.edition} ${game.genre}`.toLowerCase().includes(query.toLowerCase());
+    return matchesCategory && matchesSearch;
+  }), [category, query]);
 
-  const tabs = ['All', 'Trending', 'Top Rated', 'New Releases', 'Action', 'Drama', 'Comedy', 'Sci-Fi', 'Fantasy'];
+  const cartCount = cart.length;
+  const cartTotal = cart.reduce((sum, id) => sum + games.find(g => g.id === id).price, 0);
 
-  const filteredMovies = useMemo(() => {
-    return movieCatalog.filter((movie) => {
-      const matchesSearch =
-        movie.title.toLowerCase().includes(query.toLowerCase()) ||
-        movie.genre.toLowerCase().includes(query.toLowerCase()) ||
-        movie.cast.some((member) => member.toLowerCase().includes(query.toLowerCase()));
+  const toggleCart = id => setCart(current => current.includes(id) ? current.filter(item => item !== id) : [...current, id]);
 
-      const matchesGenre = selectedGenre === 'All' || movie.genre === selectedGenre;
+  const sendMessage = event => {
+    event.preventDefault();
+    const text = chatInput.trim();
+    if (!text) return;
+    setMessages(current => [...current, { role: 'user', text }]);
+    setChatInput('');
 
-      let matchesTab = true;
-      if (activeTab === 'Trending') matchesTab = movie.trending >= 85;
-      if (activeTab === 'Top Rated') matchesTab = movie.rating >= 8.5;
-      if (activeTab === 'New Releases') matchesTab = movie.year >= 2024;
-      if (activeTab !== 'All' && activeTab !== 'Trending' && activeTab !== 'Top Rated' && activeTab !== 'New Releases') {
-        matchesTab = movie.genre === activeTab;
-      }
+    const lower = text.toLowerCase();
+    let reply = 'I can help with finding games, checking deals, or questions about an order. What would you like to know?';
+    if (lower.includes('cart') || lower.includes('basket')) reply = `Your cart currently has ${cartCount} game${cartCount === 1 ? '' : 's'} with a total of $${cartTotal.toFixed(2)}.`;
+    else if (lower.includes('recommend') || lower.includes('suggest')) reply = 'I recommend ASTRO RUNNER for adventure, MYTHIC REALMS for RPG fans, and RACING ELITE for fast-paced racing.';
+    else if (lower.includes('sale') || lower.includes('deal')) reply = 'Today’s best deal is CYBER HORIZON, currently save 35%. You can also check the Deals category for more offers.';
+    else if (lower.includes('refund') || lower.includes('return')) reply = 'Refund eligibility usually depends on the purchase status and refund policy. I can guide you, but I can’t process payments or refunds.';
+    else if (lower.includes('checkout') || lower.includes('buy')) reply = 'Open the bag in the top-right corner to review your cart. Checkout is currently a demo and no payment is processed.';
 
-      return matchesSearch && matchesGenre && matchesTab;
-    });
-  }, [query, activeTab, selectedGenre]);
-
-  const featuredMovie = filteredMovies[0] || movieCatalog[0];
-  const favoriteMovies = movieCatalog.filter((movie) => favorites.includes(movie.id));
-  const watchlistMovies = movieCatalog.filter((movie) => watchlist.includes(movie.id));
-  const averageRating = (movieCatalog.reduce((sum, movie) => sum + movie.rating, 0) / movieCatalog.length).toFixed(1);
-
-  const recommendations = movieCatalog
-    .filter((movie) => movie.genre === featuredMovie.genre && movie.id !== featuredMovie.id)
-    .slice(0, 4);
-
-  const toggleFavorite = (id) => {
-    setFavorites((prev) =>
-      prev.includes(id) ? prev.filter((movieId) => movieId !== id) : [...prev, id]
-    );
-  };
-
-  const toggleWatchlist = (id) => {
-    setWatchlist((prev) =>
-      prev.includes(id) ? prev.filter((movieId) => movieId !== id) : [...prev, id]
-    );
-  };
-
-  const openTrailer = (movie) => {
-    setSelectedMovie(movie);
-    setTrailerOpen(true);
+    setTimeout(() => setMessages(current => [...current, { role: 'bot', text: reply }]), 450);
   };
 
   return (
-    <div className="app-shell">
-      <header className="topbar">
-        <div className="brand-wrap">
-          <div className="brand-mark">C</div>
-          <div>
-            <p className="brand-name">CineVerse</p>
-            <span className="brand-tag">Movies & Series</span>
-          </div>
+    <div className="app">
+      <header className="header">
+        <div className="header-main">
+          <Logo />
+          <nav className="nav" aria-label="Main navigation">
+            <button className="nav-active">Store</button><button>Browse</button><button>Library</button>
+          </nav>
+          <label className="search"><span>⌕</span><input value={query} onChange={e => setQuery(e.target.value)} placeholder="Search games" /></label>
+          <button className="avatar">L</button>
+          <button className="bag" onClick={() => setCartOpen(true)} aria-label="Open cart">🛍<b>{cartCount}</b></button>
         </div>
-
-        <nav className="main-nav">
-          <a href="#">Home</a>
-          <a href="#discover">Discover</a>
-          <a href="#trending">Trending</a>
-          <a href="#community">Community</a>
-        </nav>
-
-        <div className="topbar-actions">
-          <div className="search-box">
-            <span>⌕</span>
-            <input
-              type="text"
-              value={query}
-              onChange={(e) => setQuery(e.target.value)}
-              placeholder="Search movies, actors, genres"
-            />
-          </div>
-          <button className="primary-btn">Sign In</button>
+        <div className="subnav">
+          {categories.map(item => <button key={item} className={category === item ? 'active' : ''} onClick={() => setCategory(item)}>{item}</button>)}
         </div>
       </header>
 
-      <main className="page-content">
-        <section className="hero-section" style={{ background: featuredMovie.banner }}>
+      <main>
+        <section className="hero">
           <div className="hero-copy">
-            <span className="pill">{featuredMovie.tag}</span>
-            <h1>{featuredMovie.title}</h1>
-            <div className="meta-row">
-              <span>{featuredMovie.year}</span>
-              <span>{featuredMovie.genre}</span>
-              <span>{featuredMovie.runtime}</span>
-              <span>⭐ {featuredMovie.rating}</span>
-            </div>
-            <p>{featuredMovie.description}</p>
-            <div className="hero-actions">
-              <button className="primary-btn" onClick={() => openTrailer(featuredMovie)}>
-                ▶ Watch Trailer
-              </button>
-              <button className="ghost-btn" onClick={() => toggleWatchlist(featuredMovie.id)}>
-                {watchlist.includes(featuredMovie.id) ? 'Remove from Watchlist' : 'Add to Watchlist'}
-              </button>
-            </div>
-            <ul className="cast-list">
-              {featuredMovie.cast.map((member) => (
-                <li key={member}>{member}</li>
-              ))}
-            </ul>
+            <span className="eyebrow">EXCLUSIVE RELEASE</span>
+            <h1>ASTRO<br/><em>RUNNER</em></h1>
+            <p>Race beyond the stars in an epic new adventure.</p>
+            <div className="hero-actions"><button className="buy-now">Add to cart · $59.99</button><button className="circle-play" aria-label="Watch trailer">▶</button></div>
           </div>
-
-          <div className="hero-panel">
-            <div className="stat-card">
-              <span>Audience Score</span>
-              <strong>{featuredMovie.rating}/10</strong>
-            </div>
-            <div className="stat-card">
-              <span>Trending</span>
-              <strong>{featuredMovie.trending}%</strong>
-            </div>
-            <div className="stat-card">
-              <span>Streaming</span>
-              <strong>{featuredMovie.status}</strong>
-            </div>
-          </div>
+          <div className="hero-art"><div className="planet"></div><div className="astronaut">◒</div></div>
         </section>
 
-        <section className="stats-strip">
-          <div className="mini-stat">
-            <span>Movies</span>
-            <strong>{movieCatalog.length}</strong>
-          </div>
-          <div className="mini-stat">
-            <span>Favorites</span>
-            <strong>{favorites.length}</strong>
-          </div>
-          <div className="mini-stat">
-            <span>Watchlist</span>
-            <strong>{watchlist.length}</strong>
-          </div>
-          <div className="mini-stat">
-            <span>Avg Rating</span>
-            <strong>{averageRating}</strong>
-          </div>
-        </section>
-
-        <section className="discover-section" id="discover">
-          <div className="section-header">
-            <div>
-              <p className="section-kicker">Discover</p>
-              <h2>Curated for you</h2>
-            </div>
-            <div className="genre-chips">
-              {genres.map((genre) => (
-                <button
-                  key={genre}
-                  className={selectedGenre === genre ? 'chip active' : 'chip'}
-                  onClick={() => setSelectedGenre(genre)}
-                >
-                  {genre}
-                </button>
-              ))}
-            </div>
-          </div>
-
-          <div className="tab-row">
-            {tabs.map((tab) => (
-              <button
-                key={tab}
-                className={activeTab === tab ? 'tab active' : 'tab'}
-                onClick={() => setActiveTab(tab)}
-              >
-                {tab}
-              </button>
+        <section className="store-section">
+          <div className="section-title"><div><span>FEATURED</span><h2>{category === 'All Games' ? 'Games for you' : category}</h2></div><button>View all →</button></div>
+          {filtered.length ? <div className="game-grid">
+            {filtered.map(game => (
+              <article className="game-card" key={game.id}>
+                <div className="cover" style={{ background: game.image }}>
+                  <span className="badge">{game.badge}</span>
+                  <div className="game-art"><span>◆</span></div>
+                </div>
+                <div className="game-info">
+                  <span className="genre">{game.genre}</span>
+                  <h3>{game.title}</h3>
+                  <p>{game.edition}</p>
+                  <div className="price-row"><strong>${game.price.toFixed(2)}</strong>{game.oldPrice && <del>${game.oldPrice.toFixed(2)}</del>}<span>★ {game.rating}</span></div>
+                  <button className={cart.includes(game.id) ? 'card-cart in-cart' : 'card-cart'} onClick={() => toggleCart(game.id)}>{cart.includes(game.id) ? '✓ In cart' : 'Add to cart'}</button>
+                </div>
+              </article>
             ))}
-          </div>
-
-          <div className="movie-grid">
-            {filteredMovies.length > 0 ? (
-              filteredMovies.map((movie) => (
-                <article key={movie.id} className="movie-card">
-                  <div className="poster" style={{ background: movie.banner }}>
-                    <div className="poster-topbar">
-                      <span className="mini-tag">{movie.status}</span>
-                      <button className="heart-btn" onClick={() => toggleFavorite(movie.id)}>
-                        {favorites.includes(movie.id) ? '♥' : '♡'}
-                      </button>
-                    </div>
-                    <div className="poster-bottom">
-                      <span>⭐ {movie.rating}</span>
-                      <span>{movie.genre}</span>
-                    </div>
-                  </div>
-
-                  <div className="movie-body">
-                    <div className="movie-info-head">
-                      <h3>{movie.title}</h3>
-                      <span>{movie.year}</span>
-                    </div>
-                    <p>{movie.description}</p>
-                    <div className="movie-meta">
-                      <span>{movie.runtime}</span>
-                      <span>{movie.trending}% match</span>
-                    </div>
-                    <div className="card-actions">
-                      <button className="primary-btn small" onClick={() => openTrailer(movie)}>
-                        Trailer
-                      </button>
-                      <button className="ghost-btn small" onClick={() => toggleWatchlist(movie.id)}>
-                        {watchlist.includes(movie.id) ? 'Saved' : 'Watchlist'}
-                      </button>
-                    </div>
-                  </div>
-                </article>
-              ))
-            ) : (
-              <div className="empty-state">
-                <h3>No movies match your search.</h3>
-                <p>Try a different genre, keyword, or category.</p>
-              </div>
-            )}
-          </div>
+          </div> : <div className="empty">No games match “{query}”. Try another search.</div>}
         </section>
 
-        <section className="bottom-grid">
-          <div className="panel" id="trending">
-            <div className="panel-header">
-              <div>
-                <p className="section-kicker">Trending Now</p>
-                <h3>Most watched this week</h3>
-              </div>
-            </div>
-
-            <div className="trend-list">
-              {movieCatalog.slice(0, 5).map((movie) => (
-                <div key={movie.id} className="trend-item">
-                  <div className="trend-rank">0{movie.id}</div>
-                  <div className="trend-copy">
-                    <strong>{movie.title}</strong>
-                    <span>{movie.genre}</span>
-                  </div>
-                  <span className="trend-score">{movie.trending}%</span>
-                </div>
-              ))}
-            </div>
-          </div>
-
-          <div className="panel">
-            <div className="panel-header">
-              <div>
-                <p className="section-kicker">Watchlist</p>
-                <h3>Your queue</h3>
-              </div>
-            </div>
-
-            <div className="stack-list">
-              {watchlistMovies.length > 0 ? (
-                watchlistMovies.map((movie) => (
-                  <div key={movie.id} className="stack-card">
-                    <span className="stack-color" style={{ background: movie.accent }}></span>
-                    <div>
-                      <strong>{movie.title}</strong>
-                      <p>{movie.genre} • {movie.runtime}</p>
-                    </div>
-                  </div>
-                ))
-              ) : (
-                <p className="muted">Your watchlist is empty. Add a few favorites.</p>
-              )}
-            </div>
-          </div>
-
-          <div className="panel" id="community">
-            <div className="panel-header">
-              <div>
-                <p className="section-kicker">Community</p>
-                <h3>What people are saying</h3>
-              </div>
-            </div>
-
-            <div className="review-list">
-              {reviews.map((review) => (
-                <div key={review.user} className="review-item">
-                  <div className="review-head">
-                    <strong>{review.user}</strong>
-                    <span>{'★'.repeat(review.rating)}</span>
-                  </div>
-                  <p>{review.text}</p>
-                </div>
-              ))}
-            </div>
-          </div>
-        </section>
-
-        <section className="recommendation-section">
-          <div className="section-header small-gap">
-            <div>
-              <p className="section-kicker">Recommended</p>
-              <h2>Because you liked {featuredMovie.title}</h2>
-            </div>
-          </div>
-
-          <div className="recommendation-grid">
-            {recommendations.map((movie) => (
-              <div key={movie.id} className="recommend-card">
-                <div className="recommend-poster" style={{ background: movie.banner }}></div>
-                <div className="recommend-copy">
-                  <h4>{movie.title}</h4>
-                  <p>{movie.genre} • {movie.year}</p>
-                  <div className="recommend-meta">
-                    <span>⭐ {movie.rating}</span>
-                    <button onClick={() => openTrailer(movie)}>Play</button>
-                  </div>
-                </div>
-              </div>
-            ))}
-          </div>
-        </section>
-
-        <section className="profile-section">
-          <div className="profile-card">
-            <div className="avatar">L</div>
-            <div>
-              <p className="section-kicker">Your profile</p>
-              <h3>Leo Carter</h3>
-            </div>
-          </div>
-
-          <div className="profile-stats">
-            <div>
-              <span>Movies Watched</span>
-              <strong>132</strong>
-            </div>
-            <div>
-              <span>Avg Watch Time</span>
-              <strong>2h 10m</strong>
-            </div>
-            <div>
-              <span>Genres Loved</span>
-              <strong>Sci-Fi / Drama</strong>
-            </div>
-          </div>
+        <section className="deal-banner">
+          <div><span>WEEKLY DEAL</span><h2>Save up to 50% on selected titles</h2></div><button>Explore deals →</button>
         </section>
       </main>
 
-      {trailerOpen && (
-        <div className="modal-backdrop" onClick={() => setTrailerOpen(false)}>
-          <div className="modal-card" onClick={(e) => e.stopPropagation()}>
-            <button className="close-btn" onClick={() => setTrailerOpen(false)}>✕</button>
-            <div className="trailer-screen">
-              <div className="play-circle">▶</div>
-            </div>
-            <div className="modal-copy">
-              <span className="pill">Trailer</span>
-              <h3>{selectedMovie.title}</h3>
-              <p>{selectedMovie.description}</p>
-              <div className="modal-meta">
-                <span>{selectedMovie.genre}</span>
-                <span>{selectedMovie.runtime}</span>
-                <span>⭐ {selectedMovie.rating}</span>
-              </div>
-            </div>
-          </div>
-        </div>
-      )}
+      {cartOpen && <div className="overlay" onClick={() => setCartOpen(false)}><aside className="cart-drawer" onClick={e => e.stopPropagation()}>
+        <div className="drawer-head"><h2>Your cart</h2><button onClick={() => setCartOpen(false)}>✕</button></div>
+        <div className="cart-items">{cart.length ? cart.map(id => { const game = games.find(g => g.id === id); return <div className="cart-item" key={id}><div className="cart-thumb" style={{ background: game.image }}></div><div><strong>{game.title}</strong><span>${game.price.toFixed(2)}</span></div><button onClick={() => toggleCart(id)}>Remove</button></div>; }) : <p className="cart-empty">Your cart is ready for a new adventure.</p>}</div>
+        {cart.length > 0 && <div className="cart-footer"><div><span>Estimated total</span><strong>${cartTotal.toFixed(2)}</strong></div><button onClick={() => alert('Demo checkout: no payment will be processed.')}>Checkout</button></div>}
+      </aside></div>}
+
+      <button className="chat-fab" onClick={() => setChatOpen(value => !value)} aria-label="Open AI support">✦<span>Nova</span></button>
+      {chatOpen && <section className="chat-window">
+        <header><div className="bot-icon">✦</div><div><strong>Nova Support</strong><span><i></i> Online</span></div><button onClick={() => setChatOpen(false)}>✕</button></header>
+        <div className="chat-messages">{messages.map((message, index) => <div key={index} className={`message ${message.role}`}>{message.text}</div>)}<div ref={chatEnd}></div></div>
+        <form onSubmit={sendMessage}><input value={chatInput} onChange={e => setChatInput(e.target.value)} placeholder="Ask Nova anything…" /><button aria-label="Send">➤</button></form>
+      </section>}
     </div>
   );
 }
-
-export default App;
